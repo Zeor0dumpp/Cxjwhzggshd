@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Vinted</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ispinner.css@3.1.1/ispinner.prefixed.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html {
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body {
+            background-color: #171C1C;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            color: #FFFFFF;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+
+            /* iOS-Look */
+            background: #171C1C;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            padding-top: env(safe-area-inset-top);
+            min-height: calc(40px + env(safe-area-inset-top));
+
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 14px;
+
+            border-bottom: #0F1212 0.3px solid;
+            z-index: 1000;
+        }
+
+        .header-title {
+            font-size: 16.5px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* Dünnerer, eleganter Pfeil für iOS-Stil */
+        .back-button {
+            position: absolute;
+            left: 16px;
+            bottom: 10px;
+            font-size: 26px; /* grösser */
+            font-weight: 300; /* dünner */
+            cursor: pointer;
+            opacity: 0.9;
+            user-select: none;
+            line-height: 1;
+        }
+
+        .back-button:active {
+            opacity: 0.6;
+        }
+
+        /* Settings Icon */
+        .settings-button {
+            position: absolute;
+            right: 16px;
+            bottom: 8px;
+            font-size: 21px;
+            cursor: pointer;
+            opacity: 0.9;
+            user-select: none;
+            line-height: 1;
+        }
+
+        .settings-button:active {
+            opacity: 0.6;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            padding-top: calc(40px + env(safe-area-inset-top));
+            padding-bottom: calc(120px + env(safe-area-inset-bottom));
+            background-color: #0F1212;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Rectangle (Top) */
+        .rectangle {
+            width: 100%;
+            height: 283px;
+            background-color: #171C1C;
+            position: relative;
+            border-bottom: 1px solid #323737;
+            margin-bottom: 22px;
+            padding: 8px 16px 0 16px;
+        }
+
+        .pending-balance {
+            position: absolute;
+            top: 22px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            color: #A3ADAE;
+            z-index: 10;
+        }
+
+        .balance-amount {
+            position: absolute;
+            top: 23px;
+            right: 47px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 18,px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .balance-amount:active {
+            opacity: 0.7;
+        }
+
+        .info-icon {
+            position: absolute;
+            top: 21px;
+            right: 16px;
+            z-index: 10;
+        }
+
+        .divider {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .balance-zero {
+            position: absolute;
+            top: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 34px;
+            font-weight: 600;
+            color: #F0F2F2;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .balance-zero:active {
+            opacity: 0.7;
+        }
+
+        /* Balance Popup */
+        .balance-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            scroll-snap-type: none;
+            transform: translateZ(0);
+        }
+
+        .balance-popup.active {
+            display: flex;
+        }
+
+        body.popup-active {
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .balance-popup-content {
+            background-color: #171C1C;
+            border-radius: 16px;
+            padding: 24px;
+            width: 85%;
+            max-width: 320px;
+            border: 1px solid #323737;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        .balance-popup-title {
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #F0F2F2;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .balance-popup-input {
+            width: 100%;
+            padding: 14px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: #F0F2F2;
+            background-color: #2A3233;
+            border: 1px solid #323737;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .balance-popup-input:focus {
+            border-color: #449CA8;
+            scroll-behavior: auto;
+            scroll-margin: 0;
+            scroll-snap-align: none;
+            transform: translateZ(0);
+        }
+
+        .balance-popup-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .balance-popup-btn {
+            flex: 1;
+            padding: 14px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .balance-popup-btn-cancel {
+            background-color: #2A3233;
+            color: #F0F2F2;
+        }
+
+        .balance-popup-btn-save {
+            background-color: #449CA8;
+            color: #FFFFFF;
+        }
+
+        .balance-popup-btn:active {
+            opacity: 0.7;
+        }
+
+        .available-balance {
+            position: absolute;
+            top: 138px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            color: #A3ADAE;
+            z-index: 10;
+        }
+
+        .shop-circle {
+            position: absolute;
+            top: 175px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 59px;
+            height: 59px;
+            background-color: #2A3233;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .shop-text {
+            position: absolute;
+            top: 242px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .withdraw-circle {
+            position: absolute;
+            top: 175px;
+            left: calc(20% - 2px);
+            transform: translateX(-50%);
+            width: 59px;
+            height: 59px;
+            background-color: #2A3233;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .withdraw-text {
+            position: absolute;
+            top: 242px;
+            left: calc(20% - 2px);
+            transform: translateX(-50%);
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .donate-circle {
+            position: absolute;
+            top: 175px;
+            left: calc(80% + 2px);
+            transform: translateX(-50%);
+            width: 59px;
+            height: 59px;
+            background-color: #2A3233;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .donate-text {
+            position: absolute;
+            top: 242px;
+            left: calc(80% + 2px);
+            transform: translateX(-50%);
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .ukraine-donate {
+            position: absolute;
+            top: 320px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .ukraine-heart {
+            width: 24px;
+            height: 24px;
+            align-self: flex-start;
+            margin-top: 0;
+        }
+
+        .ukraine-text {
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            color: #F0F2F2;
+        }
+
+        .ukraine-subtext {
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            margin-top: 4px;
+        }
+
+        .donate-button {
+            margin-left: auto;
+            padding: 10px 12px;
+            border: 1px solid #449CA8;
+            border-radius: 8px;
+            background-color: transparent;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #449CA8;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .donate-button:active {
+            opacity: 0.7;
+        }
+
+        /* Rectangle 2 (Middle) */
+        .rectangle2 {
+            width: 100%;
+            height: 90px;
+            background-color: #171C1C;
+            border-bottom: 1px solid #323737;
+        }
+
+        /* Rectangle 3 (Bottom) */
+        .rectangle3 {
+            width: 100%;
+            min-height: 810px;
+            background-color: #171C1C;
+            border-bottom: 1px solid #323737;
+            margin-top: 22px;
+            position: relative;
+            padding-bottom: 30px;
+        }
+
+        .march-text {
+            position: absolute;
+            top: 24px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            color: #A3ADAE;
+            z-index: 10;
+        }
+
+        .sold-text {
+            position: absolute;
+            top: 60px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name {
+            position: absolute;
+            top: 85px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name:active {
+            opacity: 0.7;
+        }
+
+        .product-price {
+            position: absolute;
+            top: 85px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow {
+            position: absolute;
+            top: 84px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text {
+            position: absolute;
+            top: 105px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider {
+            position: absolute;
+            top: 136px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text2 {
+            position: absolute;
+            top: 156px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name2 {
+            position: absolute;
+            top: 181px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name2:active {
+            opacity: 0.7;
+        }
+
+        .product-price2 {
+            position: absolute;
+            top: 181px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price2:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow2 {
+            position: absolute;
+            top: 180px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text2 {
+            position: absolute;
+            top: 201px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text2:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider2 {
+            position: absolute;
+            top: 232px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text3 {
+            position: absolute;
+            top: 252px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name3 {
+            position: absolute;
+            top: 277px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name3:active {
+            opacity: 0.7;
+        }
+
+        .product-price3 {
+            position: absolute;
+            top: 277px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price3:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow3 {
+            position: absolute;
+            top: 276px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text3 {
+            position: absolute;
+            top: 297px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text3:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider3 {
+            position: absolute;
+            top: 328px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text4 {
+            position: absolute;
+            top: 348px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name4 {
+            position: absolute;
+            top: 373px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name4:active {
+            opacity: 0.7;
+        }
+
+        .product-price4 {
+            position: absolute;
+            top: 373px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price4:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow4 {
+            position: absolute;
+            top: 372px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text4 {
+            position: absolute;
+            top: 393px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text4:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider4 {
+            position: absolute;
+            top: 424px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text5 {
+            position: absolute;
+            top: 444px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name5 {
+            position: absolute;
+            top: 469px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name5:active {
+            opacity: 0.7;
+        }
+
+        .product-price5 {
+            position: absolute;
+            top: 469px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price5:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow5 {
+            position: absolute;
+            top: 468px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text5 {
+            position: absolute;
+            top: 489px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text5:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider5 {
+            position: absolute;
+            top: 520px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text6 {
+            position: absolute;
+            top: 540px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name6 {
+            position: absolute;
+            top: 565px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name6:active {
+            opacity: 0.7;
+        }
+
+        .product-price6 {
+            position: absolute;
+            top: 565px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price6:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow6 {
+            position: absolute;
+            top: 564px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text6 {
+            position: absolute;
+            top: 585px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text6:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider6 {
+            position: absolute;
+            top: 616px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text7 {
+            position: absolute;
+            top: 636px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name7 {
+            position: absolute;
+            top: 661px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name7:active {
+            opacity: 0.7;
+        }
+
+        .product-price7 {
+            position: absolute;
+            top: 661px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price7:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow7 {
+            position: absolute;
+            top: 660px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text7 {
+            position: absolute;
+            top: 681px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text7:active {
+            opacity: 0.7;
+        }
+
+        .rectangle3-divider7 {
+            position: absolute;
+            top: 712px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #323737;
+        }
+
+        .sold-text8 {
+            position: absolute;
+            top: 732px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #F0F2F2;
+            z-index: 10;
+        }
+
+        .product-name8 {
+            position: absolute;
+            top: 757px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-name8:active {
+            opacity: 0.7;
+        }
+
+        .product-price8 {
+            position: absolute;
+            top: 757px;
+            right: 40px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16.5px;
+            color: #A3ADAE;
+            font-weight: 400;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .product-price8:active {
+            opacity: 0.7;
+        }
+
+        .price-arrow8 {
+            position: absolute;
+            top: 756px;
+            right: 11px;
+            width: 25px;
+            height: 25px;
+            z-index: 10;
+        }
+
+        .date-text8 {
+            position: absolute;
+            top: 777px;
+            left: 16px;
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #A3ADAE;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .date-text8:active {
+            opacity: 0.7;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background-color: #171C1C;
+            border-top: 0.5px solid #323737;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            flex: 1;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .nav-item:active {
+            opacity: 0.6;
+        }
+
+        .nav-item svg {
+            width: 23px;
+            height: 23px;
+            margin-bottom: 4px;
+            transform: translateY(11px);
+        }
+
+        .nav-item.profile-item svg,
+        .nav-item.profile-item span {
+            color: #009FAB;
+        }
+
+        .nav-item span {
+            font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            color: #A3ADAE;
+            transform: translateY(11px);
+        }
+
+        .nav-item.sell-item {
+            position: relative;
+        }
+
+        /* Pull to Refresh */
+        .pull-to-refresh {
+            position: fixed;
+            top: 40px;
+            left: 0;
+            right: 0;
+            height: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+            z-index: 999;
+            transition: height 0.3s ease;
+        }
+
+        .pull-to-refresh-spinner {
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            margin-top: 60px;
+        }
+
+        .pull-to-refresh.active .pull-to-refresh-spinner {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .pull-to-refresh.refreshing .pull-to-refresh-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .pull-to-refresh.out .pull-to-refresh-spinner {
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Pull to Refresh -->
+    <div class="pull-to-refresh" id="pullToRefresh">
+        <div class="ispinner ispinner-large pull-to-refresh-spinner">
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+            <div class="ispinner-blade"></div>
+        </div>
+    </div>
+
+    <header>
+        <!-- Dünner, eleganter Back-Pfeil -->
+        <div class="back-button" onclick="history.back()">←</div>
+
+        <span class="header-title">Balance</span>
+
+        <!-- Settings Icon -->
+        <div class="settings-button" onclick="alert('Settings')">
+            <svg width="24" height="24" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                <path d="M262.29,192.31a64,64,0,1,0,57.4,57.4A64.13,64.13,0,0,0,262.29,192.31ZM416.39,256a154.34,154.34,0,0,1-1.53,20.79l45.21,35.46A10.81,10.81,0,0,1,462.52,326l-42.77,74a10.81,10.81,0,0,1-13.14,4.59l-44.9-18.08a16.11,16.11,0,0,0-15.17,1.75A164.48,164.48,0,0,1,325,400.8a15.94,15.94,0,0,0-8.82,12.14l-6.73,47.89A11.08,11.08,0,0,1,298.77,470H213.23a11.11,11.11,0,0,1-10.69-8.87l-6.72-47.82a16.07,16.07,0,0,0-9-12.22,155.3,155.3,0,0,1-21.46-12.57,16,16,0,0,0-15.11-1.71l-44.89,18.07a10.81,10.81,0,0,1-13.14-4.58l-42.77-74a10.8,10.8,0,0,1,2.45-13.75l38.21-30a16.05,16.05,0,0,0,6-14.08c-.36-4.17-.58-8.33-.58-12.5s.21-8.27.58-12.35a16,16,0,0,0-6.07-13.94l-38.19-30A10.81,10.81,0,0,1,49.48,186l42.77-74a10.81,10.81,0,0,1,13.14-4.59l44.9,18.08a16.11,16.11,0,0,0,15.17-1.75A164.48,164.48,0,0,1,187,111.2a15.94,15.94,0,0,0,8.82-12.14l6.73-47.89A11.08,11.08,0,0,1,213.23,42h85.54a11.11,11.11,0,0,1,10.69,8.87l6.72,47.82a16.07,16.07,0,0,0,9,12.22,155.3,155.3,0,0,1,21.46,12.57,16,16,0,0,0,15.11,1.71l44.89-18.07a10.81,10.81,0,0,1,13.14,4.58l42.77,74a10.8,10.8,0,0,1-2.45,13.75l-38.21,30a16.05,16.05,0,0,0-6.05,14.08C416.17,247.67,416.39,251.83,416.39,256Z" style="fill:none;stroke:#F0F2F2;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"/>
+            </svg>
+        </div>
+    </header>
+
+    <main>
+        <!-- Rectangle -->
+        <div class="rectangle">
+            <div class="ukraine-donate">
+                <svg class="ukraine-heart" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <clipPath id="heartClip">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </clipPath>
+                    </defs>
+                    <rect x="0" y="0" width="24" height="12.175" fill="#428AEE" clip-path="url(#heartClip)"/>
+                    <rect x="0" y="12.175" width="24" height="11.825" fill="#FFD500" clip-path="url(#heartClip)"/>
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="none" stroke="none"/>
+                </svg>
+                <div>
+                    <span class="ukraine-text">Donate to support Ukraine</span>
+                    <div class="ukraine-subtext">Your chosen charity will receive<br>100% of your donation.</div>
+                </div>
+                <button class="donate-button">Donate now</button>
+            </div>
+            <span class="pending-balance">Pending balance</span>
+            <span class="balance-amount">RON 89.00</span>
+            <div class="info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="#A3ADAE" stroke-width="1.5"/>
+                    <path d="M12 17V11" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="1" cy="1" r="1" transform="matrix(1 0 0 -1 11 9)" fill="#A3ADAE"/>
+                </svg>
+            </div>
+            <div class="divider"></div>
+            <span class="balance-zero">RON 0.00</span>
+            <span class="available-balance">Available balance</span>
+            <div class="withdraw-circle">
+                <svg width="24" height="24" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M894 462c30.9 0 43.8-39.7 18.7-58L530.8 126.2a31.81 31.81 0 0 0-37.6 0L111.3 404c-25.1 18.2-12.2 58 18.8 58H192v374h-72c-4.4 0-8 3.6-8 8v52c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-52c0-4.4-3.6-8-8-8h-72V462h62zM512 196.7l271.1 197.2H240.9L512 196.7zM264 462h117v374H264V462zm189 0h117v374H453V462zm307 374H642V462h118v374z" fill="#F0F2F2"/>
+                </svg>
+            </div>
+            <span class="withdraw-text">Withdraw</span>
+            <div class="shop-circle">
+                <svg width="35" height="35" viewBox="-2.4 -2.4 28.80 28.80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z" stroke="#F0F2F2" stroke-width="1.08"/>
+                    <path d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z" stroke="#F0F2F2" stroke-width="1.08"/>
+                    <path d="M2.26121 3.09184L2.50997 2.38429H2.50997L2.26121 3.09184ZM2.24876 2.29246C1.85799 2.15507 1.42984 2.36048 1.29246 2.75124C1.15507 3.14201 1.36048 3.57016 1.75124 3.70754L2.24876 2.29246ZM4.58584 4.32298L5.20507 3.89983V3.89983L4.58584 4.32298ZM5.88772 14.5862L5.34345 15.1022H5.34345L5.88772 14.5862ZM20.6578 9.88275L21.3923 10.0342L21.3933 10.0296L20.6578 9.88275ZM20.158 12.3075L20.8926 12.4589L20.158 12.3075ZM20.7345 6.69708L20.1401 7.15439L20.7345 6.69708ZM19.1336 15.0504L18.6598 14.469L19.1336 15.0504ZM5.70808 9.76V7.03836H4.20808V9.76H5.70808ZM2.50997 2.38429L2.24876 2.29246L1.75124 3.70754L2.01245 3.79938L2.50997 2.38429ZM10.9375 16.25H16.2404V14.75H10.9375V16.25ZM5.70808 7.03836C5.70808 6.3312 5.7091 5.7411 5.65719 5.26157C5.60346 4.76519 5.48705 4.31247 5.20507 3.89983L3.96661 4.74613C4.05687 4.87822 4.12657 5.05964 4.1659 5.42299C4.20706 5.8032 4.20808 6.29841 4.20808 7.03836H5.70808ZM2.01245 3.79938C2.68006 4.0341 3.11881 4.18965 3.44166 4.34806C3.74488 4.49684 3.87855 4.61727 3.96661 4.74613L5.20507 3.89983C4.92089 3.48397 4.54304 3.21763 4.10241 3.00143C3.68139 2.79485 3.14395 2.60719 2.50997 2.38429L2.01245 3.79938ZM4.20808 9.76C4.20808 11.2125 4.22171 12.2599 4.35876 13.0601C4.50508 13.9144 4.79722 14.5261 5.34345 15.1022L6.43198 14.0702C6.11182 13.7325 5.93913 13.4018 5.83723 12.8069C5.72607 12.1578 5.70808 11.249 5.70808 9.76H4.20808ZM10.9375 14.75C9.52069 14.75 8.53763 14.7482 7.79696 14.6432C7.08215 14.5418 6.70452 14.3576 6.43198 14.0702L5.34345 15.1022C5.93731 15.7286 6.69012 16.0013 7.58636 16.1283C8.45674 16.2518 9.56535 16.25 10.9375 16.25V14.75ZM4.95808 6.87H17.0888V5.37H4.95808V6.87ZM19.9232 9.73135L19.4235 12.1561L20.8926 12.4589L21.3923 10.0342L19.9232 9.73135ZM17.0888 6.87C17.9452 6.87 18.6989 6.871 19.2937 6.93749C19.5893 6.97053 19.8105 7.01643 19.9659 7.07105C20.1273 7.12776 20.153 7.17127 20.1401 7.15439L21.329 6.23978C21.094 5.93436 20.7636 5.76145 20.4632 5.65587C20.1567 5.54818 19.8101 5.48587 19.4604 5.44678C18.7646 5.369 17.9174 5.37 17.0888 5.37V6.87ZM21.3933 10.0296C21.5625 9.18167 21.7062 8.47024 21.7414 7.90038C21.7775 7.31418 21.7108 6.73617 21.329 6.23978L20.1401 7.15439C20.2021 7.23508 20.2706 7.38037 20.2442 7.80797C20.2168 8.25191 20.1002 8.84478 19.9223 9.73595L21.3933 10.0296ZM16.2404 16.25C17.0021 16.25 17.6413 16.2513 18.1566 16.1882C18.6923 16.1227 19.1809 15.9794 19.6074 15.6318L18.6598 14.469C18.5346 14.571 18.3571 14.6525 17.9744 14.6994C17.5712 14.7487 17.0397 14.75 16.2404 14.75V16.25ZM19.4235 12.1561C19.2621 12.9389 19.1535 13.4593 19.0238 13.8442C18.9007 14.2095 18.785 14.367 18.6598 14.469L19.6074 15.6318C20.0339 15.2842 20.2729 14.8346 20.4453 14.3232C20.6111 13.8312 20.7388 13.2049 20.8926 12.4589L19.4235 12.1561Z" fill="#F0F2F2"/>
+                </svg>
+            </div>
+            <span class="shop-text">Shop</span>
+            <div class="donate-circle">
+                <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" stroke="#F0F2F2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25" stroke="#F0F2F2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <span class="donate-text">Donate</span>
+        </div>
+
+        <!-- Rectangle 2 -->
+        <div class="rectangle2"></div>
+
+        <!-- Rectangle 3 -->
+        <div class="rectangle3">
+            <span class="march-text">March 2026</span>
+            <span class="sold-text">Sold</span>
+            <span class="product-name">Lacoste tracksuit Size S</span>
+            <span class="product-price">RON 80.00</span>
+            <svg class="price-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text">Mar 18, 2026</span>
+            <div class="rectangle3-divider"></div>
+            <span class="sold-text2">Sold</span>
+            <span class="product-name2">Lacoste tracksuit Size S</span>
+            <span class="product-price2">RON 80.00</span>
+            <svg class="price-arrow2" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text2">Mar 18, 2026</span>
+            <div class="rectangle3-divider2"></div>
+            <span class="sold-text3">Sold</span>
+            <span class="product-name3">Lacoste tracksuit Size S</span>
+            <span class="product-price3">RON 80.00</span>
+            <svg class="price-arrow3" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text3">Mar 18, 2026</span>
+            <div class="rectangle3-divider3"></div>
+            <span class="sold-text4">Sold</span>
+            <span class="product-name4">Lacoste tracksuit Size S</span>
+            <span class="product-price4">RON 80.00</span>
+            <svg class="price-arrow4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text4">Mar 18, 2026</span>
+            <div class="rectangle3-divider4"></div>
+            <span class="sold-text5">Sold</span>
+            <span class="product-name5">Lacoste tracksuit Size S</span>
+            <span class="product-price5">RON 80.00</span>
+            <svg class="price-arrow5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text5">Mar 18, 2026</span>
+            <div class="rectangle3-divider5"></div>
+            <span class="sold-text6">Sold</span>
+            <span class="product-name6">Lacoste tracksuit Size S</span>
+            <span class="product-price6">RON 80.00</span>
+            <svg class="price-arrow6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text6">Mar 18, 2026</span>
+            <div class="rectangle3-divider6"></div>
+            <span class="sold-text7">Sold</span>
+            <span class="product-name7">Lacoste tracksuit Size S</span>
+            <span class="product-price7">RON 80.00</span>
+            <svg class="price-arrow7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text7">Mar 18, 2026</span>
+            <div class="rectangle3-divider7"></div>
+            <span class="sold-text8">Sold</span>
+            <span class="product-name8">Lacoste tracksuit Size S</span>
+            <span class="product-price8">RON 80.00</span>
+            <svg class="price-arrow8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 7L15 12L10 17" stroke="#A3ADAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="date-text8">Mar 18, 2026</span>
+        </div>
+
+        <!-- Content -->
+    </main>
+
+    <!-- Balance Popup -->
+    <div class="balance-popup" id="balancePopup">
+        <div class="balance-popup-content">
+            <div class="balance-popup-title">Edit Balance</div>
+            <input type="text" class="balance-popup-input" id="balanceInput" value="RON 0.00" placeholder="RON 0.00">
+            <div class="balance-popup-buttons">
+                <button class="balance-popup-btn balance-popup-btn-cancel" onclick="closeBalancePopup()">Cancel</button>
+                <button class="balance-popup-btn balance-popup-btn-save" onclick="saveBalance()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Balance Popup -->
+    <div class="balance-popup" id="pendingBalancePopup">
+        <div class="balance-popup-content">
+            <div class="balance-popup-title">Edit Pending Balance</div>
+            <input type="text" class="balance-popup-input" id="pendingBalanceInput" value="RON 89.00" placeholder="RON 0.00">
+            <div class="balance-popup-buttons">
+                <button class="balance-popup-btn balance-popup-btn-cancel" onclick="closePendingBalancePopup()">Cancel</button>
+                <button class="balance-popup-btn balance-popup-btn-save" onclick="savePendingBalance()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Price Popup -->
+    <div class="balance-popup" id="productPricePopup">
+        <div class="balance-popup-content">
+            <div class="balance-popup-title">Edit Price</div>
+            <input type="text" class="balance-popup-input" id="productPriceInput" value="RON 80.00" placeholder="RON 0.00">
+            <div class="balance-popup-buttons">
+                <button class="balance-popup-btn balance-popup-btn-cancel" onclick="closeProductPricePopup()">Cancel</button>
+                <button class="balance-popup-btn balance-popup-btn-save" onclick="saveProductPrice()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Name Popup -->
+    <div class="balance-popup" id="productNamePopup">
+        <div class="balance-popup-content">
+            <div class="balance-popup-title">Edit Product Name</div>
+            <input type="text" class="balance-popup-input" id="productNameInput" value="Lacoste tracksuit Size S" placeholder="Product name">
+            <div class="balance-popup-buttons">
+                <button class="balance-popup-btn balance-popup-btn-cancel" onclick="closeProductNamePopup()">Cancel</button>
+                <button class="balance-popup-btn balance-popup-btn-save" onclick="saveProductName()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Popup -->
+    <div class="balance-popup" id="datePopup">
+        <div class="balance-popup-content">
+            <div class="balance-popup-title">Edit Date</div>
+            <input type="text" class="balance-popup-input" id="dateInput" value="Mar 18, 2026" placeholder="Date">
+            <div class="balance-popup-buttons">
+                <button class="balance-popup-btn balance-popup-btn-cancel" onclick="closeDatePopup()">Cancel</button>
+                <button class="balance-popup-btn balance-popup-btn-save" onclick="saveDate()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M4.18753 11.3788C4.03002 11.759 4 11.9533 4 12V20.0018C4 20.5529 4.44652 21 5 21H8V15C8 13.8954 8.89543 13 10 13H14C15.1046 13 16 13.8954 16 15V21H19C19.5535 21 20 20.5529 20 20.0018V12C20 11.9533 19.97 11.759 19.8125 11.3788C19.6662 11.0256 19.4443 10.5926 19.1547 10.1025C18.5764 9.1238 17.765 7.97999 16.8568 6.89018C15.9465 5.79788 14.9639 4.78969 14.0502 4.06454C13.5935 3.70204 13.1736 3.42608 12.8055 3.2444C12.429 3.05862 12.1641 3 12 3C11.8359 3 11.571 3.05862 11.1945 3.2444C10.8264 3.42608 10.4065 3.70204 9.94978 4.06454C9.03609 4.78969 8.05348 5.79788 7.14322 6.89018C6.23505 7.97999 5.42361 9.1238 4.8453 10.1025C4.55568 10.5926 4.33385 11.0256 4.18753 11.3788ZM10.3094 1.45091C10.8353 1.19138 11.4141 1 12 1C12.5859 1 13.1647 1.19138 13.6906 1.45091C14.2248 1.71454 14.7659 2.07921 15.2935 2.49796C16.3486 3.33531 17.4285 4.45212 18.3932 5.60982C19.3601 6.77001 20.2361 8.0012 20.8766 9.08502C21.1963 9.62614 21.4667 10.1462 21.6602 10.6134C21.8425 11.0535 22 11.5467 22 12V20.0018C22 21.6599 20.6557 23 19 23H16C14.8954 23 14 22.1046 14 21V15H10V21C10 22.1046 9.10457 23 8 23H5C3.34434 23 2 21.6599 2 20.0018V12C2 11.5467 2.15748 11.0535 2.33982 10.6134C2.53334 10.1462 2.80369 9.62614 3.12345 9.08502C3.76389 8.0012 4.63995 6.77001 5.60678 5.60982C6.57152 4.45212 7.65141 3.33531 8.70647 2.49796C9.2341 2.07921 9.77521 1.71454 10.3094 1.45091Z" fill="#A3ADAE"/>
+            </svg>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <svg width="24" height="24" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M17.0392 15.6244C18.2714 14.084 19.0082 12.1301 19.0082 10.0041C19.0082 5.03127 14.9769 1 10.0041 1C5.03127 1 1 5.03127 1 10.0041C1 14.9769 5.03127 19.0082 10.0041 19.0082C12.1301 19.0082 14.084 18.2714 15.6244 17.0392L21.2921 22.707C21.6828 23.0977 22.3163 23.0977 22.707 22.707C23.0977 22.3163 23.0977 21.6828 22.707 21.2921L17.0392 15.6244ZM10.0041 17.0173C6.1308 17.0173 2.99087 13.8774 2.99087 10.0041C2.99087 6.1308 6.1308 2.99087 10.0041 2.99087C13.8774 2.99087 17.0173 6.1308 17.0173 10.0041C17.0173 13.8774 13.8774 17.0173 10.0041 17.0173Z" fill="#A3ADAE"/>
+            </svg>
+            <span>Search</span>
+        </div>
+        <div class="nav-item sell-item">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="16" r="14" stroke="#A3ADAE" stroke-width="2" fill="none"/>
+                <path d="M16 10V22M10 16H22" stroke="#A3ADAE" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>Sell</span>
+        </div>
+        <div class="nav-item">
+            <svg width="256px" height="256px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<g id="SVGRepo_bgCarrier" stroke-width="0"/>
+
+<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
+
+<g id="SVGRepo_iconCarrier"> <path d="M3 8L8.44992 11.6333C9.73295 12.4886 10.3745 12.9163 11.0678 13.0825C11.6806 13.2293 12.3194 13.2293 12.9322 13.0825C13.6255 12.9163 14.2671 12.4886 15.5501 11.6333L21 8M6.2 19H17.8C18.9201 19 19.4802 19 19.908 18.782C20.2843 18.5903 20.5903 18.2843 20.782 17.908C21 17.4802 21 16.9201 21 15.8V8.2C21 7.0799 21 6.51984 20.782 6.09202C20.5903 5.71569 20.2843 5.40973 19.908 5.21799C19.4802 5 18.9201 5 17.8 5H6.2C5.0799 5 4.51984 5 4.09202 5.21799C3.71569 5.40973 3.40973 5.71569 3.21799 6.09202C3 6.51984 3 7.07989 3 8.2V15.8C3 16.9201 3 17.4802 3.21799 17.908C3.40973 18.2843 3.71569 18.5903 4.09202 18.782C4.51984 19 5.07989 19 6.2 19Z" stroke="#A3ADAE" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round"/> </g>
+
+</svg>
+            <span>Inbox</span>
+        </div>
+        <div class="nav-item profile-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="8" r="4" fill="#009FAB"/>
+                <path d="M4 20C4 16.6863 7.13401 14 11 14H13C16.866 14 20 16.6863 20 20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V20Z" fill="#009FAB"/>
+            </svg>
+            <span>Profile</span>
+        </div>
+    </nav>
+
+
+
+
+
+
+    <script>
+        // Balance Popup
+        const balanceZero = document.querySelector('.balance-zero');
+        const balancePopup = document.getElementById('balancePopup');
+        const balanceInput = document.getElementById('balanceInput');
+
+        balanceZero.addEventListener('click', (e) => {
+            e.preventDefault();
+            const scrollPos = window.scrollY;
+            balancePopup.classList.add('active');
+            document.body.classList.add('popup-active');
+            balanceInput.focus();
+            window.scrollTo(0, scrollPos);
+        });
+
+        function closeBalancePopup() {
+            balancePopup.classList.remove('active');
+            document.body.classList.remove('popup-active');
+            window.scrollTo(0, 0);
+        }
+
+        function saveBalance() {
+            const newValue = balanceInput.value;
+            balanceZero.textContent = newValue;
+            closeBalancePopup();
+        }
+
+        // Close popup when clicking outside
+        balancePopup.addEventListener('click', (e) => {
+            if (e.target === balancePopup) {
+                closeBalancePopup();
+            }
+        });
+
+        // Pending Balance Popup
+        const balanceAmount = document.querySelector('.balance-amount');
+        const pendingBalancePopup = document.getElementById('pendingBalancePopup');
+        const pendingBalanceInput = document.getElementById('pendingBalanceInput');
+
+        balanceAmount.addEventListener('click', (e) => {
+            e.preventDefault();
+            const scrollPos = window.scrollY;
+            pendingBalancePopup.classList.add('active');
+            document.body.classList.add('popup-active');
+            pendingBalanceInput.focus();
+            window.scrollTo(0, scrollPos);
+        });
+
+        function closePendingBalancePopup() {
+            pendingBalancePopup.classList.remove('active');
+            document.body.classList.remove('popup-active');
+            window.scrollTo(0, 0);
+        }
+
+        function savePendingBalance() {
+            const newValue = pendingBalanceInput.value;
+            balanceAmount.textContent = newValue;
+            closePendingBalancePopup();
+        }
+
+        // Close popup when clicking outside
+        pendingBalancePopup.addEventListener('click', (e) => {
+            if (e.target === pendingBalancePopup) {
+                closePendingBalancePopup();
+            }
+        });
+
+        // Product Price Popup
+        const productPricePopup = document.getElementById('productPricePopup');
+        const productPriceInput = document.getElementById('productPriceInput');
+        let currentProductPriceElement = null;
+
+        // Add click handlers to all product-price elements
+        document.querySelectorAll('[class^="product-price"]').forEach(element => {
+            element.addEventListener('click', (e) => {
+                e.preventDefault();
+                const scrollPos = window.scrollY;
+                currentProductPriceElement = element;
+                productPriceInput.value = element.textContent;
+                productPricePopup.classList.add('active');
+                document.body.classList.add('popup-active');
+                productPriceInput.focus();
+                window.scrollTo(0, scrollPos);
+            });
+        });
+
+        function closeProductPricePopup() {
+            productPricePopup.classList.remove('active');
+            document.body.classList.remove('popup-active');
+            currentProductPriceElement = null;
+            window.scrollTo(0, 0);
+        }
+
+        function saveProductPrice() {
+            if (currentProductPriceElement) {
+                const newValue = productPriceInput.value;
+                currentProductPriceElement.textContent = newValue;
+            }
+            closeProductPricePopup();
+        }
+
+        // Close popup when clicking outside
+        productPricePopup.addEventListener('click', (e) => {
+            if (e.target === productPricePopup) {
+                closeProductPricePopup();
+            }
+        });
+
+        // Product Name Popup
+        const productNamePopup = document.getElementById('productNamePopup');
+        const productNameInput = document.getElementById('productNameInput');
+        let currentProductNameElement = null;
+
+        // Add click handlers to all product-name elements
+        document.querySelectorAll('[class^="product-name"]').forEach(element => {
+            element.addEventListener('click', (e) => {
+                e.preventDefault();
+                const scrollPos = window.scrollY;
+                currentProductNameElement = element;
+                productNameInput.value = element.textContent;
+                productNamePopup.classList.add('active');
+                document.body.classList.add('popup-active');
+                productNameInput.focus();
+                window.scrollTo(0, scrollPos);
+            });
+        });
+
+        function closeProductNamePopup() {
+            productNamePopup.classList.remove('active');
+            document.body.classList.remove('popup-active');
+            currentProductNameElement = null;
+            window.scrollTo(0, 0);
+        }
+
+        function saveProductName() {
+            if (currentProductNameElement) {
+                const newValue = productNameInput.value;
+                currentProductNameElement.textContent = newValue;
+            }
+            closeProductNamePopup();
+        }
+
+        // Close popup when clicking outside
+        productNamePopup.addEventListener('click', (e) => {
+            if (e.target === productNamePopup) {
+                closeProductNamePopup();
+            }
+        });
+
+        // Date Popup
+        const datePopup = document.getElementById('datePopup');
+        const dateInput = document.getElementById('dateInput');
+        let currentDateElement = null;
+
+        // Add click handlers to all date-text elements
+        document.querySelectorAll('[class^="date-text"]').forEach(element => {
+            element.addEventListener('click', (e) => {
+                e.preventDefault();
+                const scrollPos = window.scrollY;
+                currentDateElement = element;
+                dateInput.value = element.textContent;
+                datePopup.classList.add('active');
+                document.body.classList.add('popup-active');
+                dateInput.focus();
+                window.scrollTo(0, scrollPos);
+            });
+        });
+
+        function closeDatePopup() {
+            datePopup.classList.remove('active');
+            document.body.classList.remove('popup-active');
+            currentDateElement = null;
+            window.scrollTo(0, 0);
+        }
+
+        function saveDate() {
+            if (currentDateElement) {
+                const newValue = dateInput.value;
+                currentDateElement.textContent = newValue;
+            }
+            closeDatePopup();
+        }
+
+        // Close popup when clicking outside
+        datePopup.addEventListener('click', (e) => {
+            if (e.target === datePopup) {
+                closeDatePopup();
+            }
+        });
+
+        // Pull to Refresh
+        const pullToRefresh = document.getElementById('pullToRefresh');
+        const main = document.querySelector('main');
+        let startY = 0;
+        let currentY = 0;
+        let isPulling = false;
+        let isRefreshing = false;
+        const threshold = 20; // Distance needed to trigger refresh
+
+        main.addEventListener('touchstart', (e) => {
+            if (isRefreshing) return;
+            // Only start pulling if at the top of the scroll
+            if (main.scrollTop === 0) {
+                startY = e.touches[0].clientY;
+                isPulling = true;
+            }
+        }, { passive: true });
+
+        main.addEventListener('touchmove', (e) => {
+            if (!isPulling || isRefreshing) return;
+            
+            currentY = e.touches[0].clientY;
+            const pullDistance = currentY - startY;
+            
+            // Only allow pulling down, not up
+            if (pullDistance > 0) {
+                // Calculate the height based on pull distance
+                const height = Math.min(pullDistance * 0.5, 120); // Max height 120px
+                pullToRefresh.style.height = `${height}px`;
+                
+                // Show spinner when pulling enough
+                if (pullDistance > 5) {
+                    pullToRefresh.classList.add('active');
+                } else {
+                    pullToRefresh.classList.remove('active');
+                }
+            }
+        }, { passive: true });
+
+        main.addEventListener('touchend', () => {
+            if (!isPulling || isRefreshing) return;
+            
+            const pullDistance = currentY - startY;
+            
+            if (pullDistance > threshold) {
+                // Trigger refresh with immediate out effect
+                pullToRefresh.classList.add('refreshing');
+                pullToRefresh.style.height = '80px';
+                
+                // Immediately add out effect when releasing
+                setTimeout(() => {
+                    pullToRefresh.classList.remove('refreshing');
+                    pullToRefresh.classList.add('out');
+                    
+                    // Reset after animation
+                    setTimeout(() => {
+                        pullToRefresh.style.height = '0px';
+                        pullToRefresh.classList.remove('active', 'out');
+                    }, 300);
+                }, 100);
+            } else {
+                // Not pulled enough, reset with out effect
+                pullToRefresh.classList.add('out');
+                setTimeout(() => {
+                    pullToRefresh.style.height = '0px';
+                    pullToRefresh.classList.remove('active', 'out');
+                }, 300);
+            }
+            // Reset flags immediately so user can pull again
+            isRefreshing = false;
+            isPulling = false;
+        }, { passive: true });
+
+        // Mouse support for desktop testing
+        main.addEventListener('mousedown', (e) => {
+            if (isRefreshing) return;
+            if (main.scrollTop === 0) {
+                startY = e.clientY;
+                isPulling = true;
+            }
+        });
+
+        main.addEventListener('mousemove', (e) => {
+            if (!isPulling || isRefreshing) return;
+            
+            currentY = e.clientY;
+            const pullDistance = currentY - startY;
+            
+            if (pullDistance > 0) {
+                const height = Math.min(pullDistance * 0.5, 120);
+                pullToRefresh.style.height = `${height}px`;
+                
+                if (pullDistance > 5) {
+                    pullToRefresh.classList.add('active');
+                } else {
+                    pullToRefresh.classList.remove('active');
+                }
+            }
+        });
+
+        main.addEventListener('mouseup', () => {
+            if (!isPulling || isRefreshing) return;
+            
+            const pullDistance = currentY - startY;
+            
+            if (pullDistance > threshold) {
+                // Trigger refresh with immediate out effect
+                pullToRefresh.classList.add('refreshing');
+                pullToRefresh.style.height = '80px';
+                
+                // Immediately add out effect when releasing
+                setTimeout(() => {
+                    pullToRefresh.classList.remove('refreshing');
+                    pullToRefresh.classList.add('out');
+                    
+                    // Reset after animation
+                    setTimeout(() => {
+                        pullToRefresh.style.height = '0px';
+                        pullToRefresh.classList.remove('active', 'out');
+                    }, 300);
+                }, 100);
+            } else {
+                // Not pulled enough, reset with out effect
+                pullToRefresh.classList.add('out');
+                setTimeout(() => {
+                    pullToRefresh.style.height = '0px';
+                    pullToRefresh.classList.remove('active', 'out');
+                }, 300);
+            }
+            // Reset flags immediately so user can pull again
+            isRefreshing = false;
+            isPulling = false;
+        });
+
+        main.addEventListener('mouseleave', () => {
+            if (isPulling && !isRefreshing) {
+                // Reset with out effect
+                pullToRefresh.classList.add('out');
+                setTimeout(() => {
+                    pullToRefresh.style.height = '0px';
+                    pullToRefresh.classList.remove('active', 'out');
+                }, 300);
+                // Reset flags immediately so user can pull again
+                isPulling = false;
+            }
+        });
+
+
+
+    </script>
+
+</body>
+</html>
+
+
